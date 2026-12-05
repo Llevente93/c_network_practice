@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hálózat – gyakorló teszt</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1d2433;--mu:#6b7488;--pr:#4f46e5;--ok:#16a34a;--okb:#dcfce7;--no:#dc2626;--nob:#fee2e2;--bd:#d9deea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1420;--card:#1a2133;--tx:#e8ecf5;--mu:#98a2b8;--pr:#818cf8;--okb:#12351f;--nob:#3b1818;--bd:#2d3750;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;margin-bottom:14px}
+h1{font-size:1.5rem;margin:0 0 6px}h2{font-size:1.15rem;margin:0 0 14px;line-height:1.4}
+.mu{color:var(--mu);font-size:.92rem}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 16px}
+button.p{background:var(--pr);color:#fff;border-color:var(--pr)}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.sp{justify-content:space-between}
+.bar{height:8px;background:var(--bd);border-radius:8px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--pr);transition:width .25s}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-bottom:8px;padding:12px 14px}
+.opt:hover:not(:disabled){border-color:var(--pr)}
+.opt.sel{border-color:var(--pr);box-shadow:0 0 0 2px var(--pr) inset}
+.opt.ok{background:var(--okb);border-color:var(--ok)}
+.opt.no{background:var(--nob);border-color:var(--no)}
+.l{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--bd);display:grid;place-items:center;font-size:.8rem}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.nav b{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:8px;font-size:.8rem;font-weight:500;cursor:pointer}
+.nav b.a{background:var(--pr);color:#fff;border-color:var(--pr)}
+.nav b.d{background:var(--okb)}.nav b.w2{background:var(--nob)}
+.big{font-size:3rem;font-weight:700;color:var(--pr);line-height:1}
+select,label{font:inherit}select{padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.rv{border-left:4px solid var(--no);padding-left:12px;margin:12px 0}.rv.g{border-color:var(--ok)}
+kbd{font:inherit;font-size:.78rem;border:1px solid var(--bd);border-bottom-width:2px;border-radius:5px;padding:0 6px;background:var(--bg);color:var(--tx)}
+@media(max-width:480px){.w{padding:10px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script>
+const RAW=`Melyik üzenetszórási módot használjuk, ha egy emelet összes számítógépét címezzük meg?|Unicast|Multicast|Anycast|Broadcast|3
+Melyik üzenetszórási módot használjuk, ha minden nyomtató kapja meg az üzenetet?|Unicast|Multicast|Anycast|Broadcast|1
+Melyik rétegben hívják a protokoll adategységet szegmensnek?|Fizikai|Adatkapcsolati|Internet|Szállítási|3
+Melyik rétegben hívják a protokoll adategységét csomagnak?|Fizikai|Adatkapcsolati|Internet|Alkalmazás|2
+Melyik IP cím kerül felhasználásra a forgalomirányítás során?|Network (hálózat azonosító)|Kiosztható|Broadcast (szórásos)|0
+Melyik fájlátviteli protokoll használ UDP-t?|FTP|SCP|TFTP|2
+Melyik a városi hálózatok rövidítése?|LAN|MAN|SAN|PAN|1
+Melyik az adattároló hálózatok rövidítése?|LAN|MAN|SAN|PAN|2
+Melyik NEM tisztán hálózati alkotóelem?|Végberendezések|Átviteli közegek|Szolgáltatások|Köztes eszközök|0
+Melyik szabvány a Bluetooth kapcsolat szabványa?|RFC1918|IEEE 802.3|IEEE 802.15|ISO-27001|2
+Melyik protokoll kapcsolatállapot alapú?|IGRP|EIGRP|RIP|OSPF|3
+Melyik egy kapcsolatállapot alapú protokoll a felsoroltak közül?|EIGRP|IS-IS|BGP|1
+Melyik protokoll távolságvektor alapú?|IS-IS|RIPv2|OSPF|1
+Melyik eszköz nem a központi rétegben helyezkedik el jellemzően?|Router|L2 Switch|Multilayer Switch|1
+Melyik protokoll szolgál email fogadására úgy, hogy a szerveren nem marad meg?|SMTP|POP3|IMAP|1
+Melyik protokoll szolgál az e-mailek elküldésére?|SMTP|POP3|SNMP|IMAP|0
+Melyik használ Bellman-Ford algoritmus alapú útvonalszámítást?|BGP|EIGRP|RIP|OSPF|2
+Melyik protokoll használ Dijkstra algoritmus alapú útvonalszámítást?|IGRP|EIGRP|RIP|OSPF|3
+Melyik réteg címét tanulja meg a switch?|Cél MAC cím|Forrás MAC cím|Cél IP cím|Forrás IP cím|1
+Hogy hívják a tartalék statikus útvonalat?|Összevont|Lebegő|Egyik sem|1
+Hogy hívják az Internet felé haladó statikus útvonalat?|Összevont|Lebegő|Egyik sem|2
+Melyik technológia az a tárolórendszerek esetében, ahol egy elkülönített tároló hálózatra osztjuk a rendszert?|DAS|NAS|SAN|2
+Mi a helyes sorrendje a TCP háromfázisú kézfogás lezárásának?|FIN---ACK|FIN---ACK/FIN---ACK|SYN---ACK—FIN|1
+Mi a helyes sorrend TCP háromfázisú kézfogásnál (felépítés)?|SYN—ACK|SYN—ACK/SYN---FIN|SYN---ACK/SYN---ACK|2
+Melyik adatfolyamhoz használunk UDP protokollt?|Hanghívás|Weboldal letöltése|Nagy fájl átvitele|E-mail küldése|0
+Melyik protokoll használ UDP-t?|DHCP|HTTP|FTP|0
+Melyik alkalmazás port száma a 69?|DHCP|HTTPS|TFTP|2
+Melyik alkalmazás port száma a 443?|DHCP|HTTPS|TFTP|1
+Melyik protokoll alapértelmezett portszáma a 80-as?|SMTP|HTTP|SNMP|TFTP|1
+Melyik megbízhatósági tényező részét képezi a hálózat bővíthetősége?|Hibatűrés|Biztonság|Skálázhatóság|QoS|2
+Melyik megbízhatósági követelmény vár el prioritás szinteket?|Skálázhatóság|QoS|Biztonság|1
+Melyik megbízhatósági követelmény vár el redundanciát?|Skálázhatóság|Hibatűrés|Biztonság|1
+Melyik átviteli közeg használ simplex kapcsolatot napjainkban?|Ethernet|Optika|WiFi|Egyik sem|3
+Melyik átviteli közeg kommunikációja teljes-duplex?|Ethernet|Optikai|Wireless|1
+Melyik átviteli közeg kommunikációja fél-duplex?|Ethernet|Optikai|Wireless|2
+Melyik réteg feladatát látja el a szállítási réteg TCP protokollja?|Viszony|Megjelenítési|Alkalmazási|0
+Melyik réteg feladatát látja el teljes mértékben az alkalmazási réteg?|Szállítási|Viszony|Megjelenítési|2
+Melyik modell az, amelyik az Internet protokolljait leírja?|OSI|TCP/IP|ISO|IANA|1
+Melyik a hálózat referencia modelljének a neve?|OSI|TCP/IP|AppleX|ISO|0
+Hány bites a MAC cím gyártó azonosító része?|12|24|32|64|1
+Hány bites a MAC cím eszköz azonosító része?|12|24|32|64|1
+Mit azonosít a MAC cím első fele?|Az országot|Az eszközt|A gyártót|2
+Mit azonosít a MAC cím második fele?|Az országot|Az eszközt|A gyártót|A kontinenst|1
+Melyik egy létező adatbiztonsági szabályozás?|ICDN|GDPR|MOSAF|1
+Melyik memóriában tárolódik Cisco eszköznél az indításkor betöltődő (startup) konfiguráció?|RAM|NVRAM|ROM|Flash|1
+Melyik memóriában tárolódik Cisco eszköznél az aktuálisan futó konfiguráció?|RAM|NVRAM|ROM|Flash|0
+Melyik memóriában tárolódik az eszköz indításához és a fájlok betöltéséhez használt program?|RAM|NVRAM|ROM|FLASH|2
+Melyik IP szolgáltatás váltja át a domain neveket IP címekre?|DNS|DHCP|NAT/PAT|0
+Melyik IP szolgáltatás szolgáltat a felhasználóknak IP cím beállításokat (az összeset)?|DNS|DHCP|NAT/PAT|1
+Melyik protokoll oszt ki IP címeket a belső hálózat gépeinek?|FTP|DNS|DHCP|ACL|2
+Melyik kerettovábbítási metódus várja meg a teljes adat beérkezését a továbbítás előtt?|Store-and-forward|Fast-forward|Fragment-free|Egyik sem|0
+Melyik kerettovábbítási módszer használatához javasolt a megfelelő QoS finomhangolás?|Store and forward|Fast switching|Fragment free switching|Mindegyik|0
+Melyik kerettovábbítási módszer használatánál kezdődik meg a továbbítás a cél cím beérkezése után közvetlenül?|Store and forward|Fast switching|Fragment free switching|Mindegyik|1
+Melyik protokollhoz tartozik egy config file átvitele (TFTP)?|TCP|UDP|Mindkettő|1
+Melyik protokollhoz tartozik egy ISO file átvitele (FTP)?|TCP|UDP|Mindkettő|0
+Melyik szervezet felel az észak-amerikai IP címek karbantartásáért?|ARIN|RIPE|APNIC|LACNIC|0
+Melyik szervezet felel az európai IP címek karbantartásáért?|ARIN|RIPE|APNIC|IANA|1
+Melyik szabványügyi szervezet foglalkozik az IP cím kiosztásokkal?|ISOC|IANA|IETF|IRTF|1
+Melyik szabványügyi szervezet felel a portszámokért, IP címekért és domain nevekért?|IEEE|IETF|ISO|IANA|3
+Melyik szabványügyi szervezet köthető a domain nevek kiosztásához?|ISOC|IANA|IEEE|EITF|1
+Melyik szabványügyi szervezet köthetők a különböző elektronikai specifikációk szabályozásához?|IETF|IANA|IEEE|ISOC|2
+Melyik nem része a jelátalakításnak?|Mintavételezés|Kódolás|Skálázás|Titkosítás|3
+Melyik nem egy üzenetküldési mód IPv4-es címek esetében?|Unicast|Multicast|Anycast|Broadcast|2
+Melyik betűjellel jelöljük a közvetlenül csatlakozó hálózatot (a teljes hálózatot, nem csak a portot)?|C|L|O|0
+Melyik betűjellel jelöljük az eszköz helyi IP címét, amivel egy hálózathoz csatlakozik?|C|L|O|1
+Melyik nincs szabályozva a számítógépes kommunikáció során?|Üzenet kódolása|Üzenet mérete|Üzenet prioritása|Üzenet időzítése|2
+Melyik nincs szabályozva a számítógépes kommunikáció során?|Üzenet időzítése|Üzenet címzése|Üzenet kódolása|Üzenet hitelesítése|3
+Melyik nincs szabályozva a számítógépes kommunikáció során?|Üzenet kódolása|Üzenet titkosítása|Üzenet időzítése|Üzenet mérete|1
+Mi a megnevezése az IP cím és port számnak együttesen?|Frame|Packet|Socket|Segment|2
+Melyik IPv4 verzió az, ami 5 külön csoportra bontotta szét a címeket?|Osztály alapú|CIDR|RFC1918|0
+Melyik IPv4 verzió az, ami publikus és privát címet különböztet meg?|Osztály alapú|CIDR|RFC1918|2
+Melyik szabvány különböztet meg publikus és privát címeket?|RFC1918|IEEE 802.3|IEEE 802.15|ISO-27001|0
+Melyik hálózati méretkategória a legnagyobb a felsoroltak közül?|PAN|LAN|WAN|MAN|2
+Melyik technológia hozza össze a szoftverfejlesztő szakmát a rendszerüzemeltető szakmával?|IoT eszközök|DevOps megjelenése|IBN behozatala|1
+Melyik technológia megjelenése vezetett LEGINKÁBB az IPv4 címek kimerüléséhez?|IoT eszközök|DevOps|IBN behozatala|0
+Az ARP kérés esetében melyik cím nem áll rendelkezésre?|IP cím|MAC cím|Egyik sem|1
+Az ARP kérés esetén melyik cím áll már rendelkezésre?|IP cím|MAC cím|Egyik sem|Mindegyik|0
+Az ARP kérés melyik címet kérdezi le a céltól?|IP cím|Port szám|MAC cím|Egyik sem|2
+Melyik meghibásodás fordul elő leggyakrabban?|Hardveres|Szoftveres|Környezeti|0
+Melyik meghibásodás fordul elő a legritkábban?|Hardveres|Szoftveres|Környezeti|2
+Milyen számmal azonosítják a SAN esetében az egyes diszkeket?|LAN|LEN|LUN|2
+Melyik használ Manchester kódolást?|Ethernet|Optika|WiFi|Egyik sem|0
+Melyik a Wifi6 technológia szabványszáma?|802.11g|802.11n|802.11ax|2
+Melyik adatforgalom prioritása fontos, hogy a legnagyobb legyen?|VoIP forgalom|Pénzügyi tranzakciók|Weboldal letöltése|0
+Melyik adatforgalom prioritása a legkisebb?|VoIP forgalom|Pénzügyi tranzakciók|Weboldal letöltése|2
+Melyik évben jelent meg a WWW (World Wide Web)?|1969|1989|1983|1
+Melyik protokollt használjuk mai napig Ethernet alapú SAN-ok esetében?|ATA over Ethernet|SCSI over Ethernet|SCSI over IP (iSCSI)|2
+Melyik réteg eszköze a Switch?|Fizikai|Adatkapcsolati|Hálózati|Szállítási|1
+Melyik hozzáférési szint a legszűkebb a felsoroltak közül?|Intranet|Internet|Extranet|0
+Az IBM melyik két „ágat" hozza közelebb egymáshoz?|IT és Business|IT és HR|IT és Finance|0
+Melyik kábeltípus érzékeny az EMI/RFI zavarokra?|UTP|STP|Koax|Optika|0
+Melyik kábeltípus két alkategóriája a single és a multimode továbbítás?|UTP|STP|Koax|Optika|3
+Melyik megbízhatósági követelmény teszi lehetővé, hogy az átvitt adatoknak legyen prioritása?|QoS|Hibatűrés|Biztonság|0
+Melyik vetít ki digitális tartalmat valós objektumra?|AR|VR|ML|0
+Melyik egyben egy külső forgalomirányítási protokoll is?|RIPv2|OSPF|BGP|2
+Melyik protokoll külső irányító?|BGP|EIGRP|RIP|OSPF|0
+Hány bites egy IPv6 cím?|128|256|512|0
+Mi annak a szegmensnek a megnevezése, ami csak a nem megérkezett üzeneteket kéri újra?|SYN|FIN|SACK|ACK|2
+Hány bites egy C osztályú IPv4 cím hálózat azonosító része?|64|16|32|24|3
+Melyik tag mutatja meg a forgalomirányítási protokoll „erősségét" más protokollokkal szemben?|ID|Prioritás|Metrika|Adminisztratív távolság|3`;
+const ALL=RAW.split("\n").map((l,i)=>{const p=l.split("|");const c=+p.pop();return{id:i,q:p[0],o:p.slice(1),c}});
+const $=s=>document.querySelector(s),app=$("#app");
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={qs:[],ans:[],i:0,instant:true,done:false};
+let hist=ld("hist",{wrong:[],best:null});
+
+function home(){
+ const wc=hist.wrong.length;
+ app.innerHTML=`<div class="card"><h1>📡 Hálózat – gyakorló teszt</h1>
+ <p class="mu">${ALL.length} egyedi kérdés. Válaszd ki a módot, és kezdd el a tanulást!</p>
+ <p><label>Kérdések száma<br><select id="n"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option><option value="${ALL.length}">Mind (${ALL.length})</option></select></label></p>
+ <p><label><input type="checkbox" id="ins" checked> Azonnali visszajelzés (tanuló mód)</label><br>
+ <label><input type="checkbox" id="shO" checked> Válaszok keverése</label></p>
+ <div class="row"><button class="p" id="go">Teszt indítása</button>
+ <button id="wr" ${wc?"":"disabled"}>Hibás kérdések gyakorlása (${wc})</button></div>
+ ${hist.best!=null?`<p class="mu">Legjobb eredményed: <b>${hist.best}%</b></p>`:""}</div>`;
+ $("#go").onclick=()=>start(shuf(ALL).slice(0,+$("#n").value));
+ $("#wr").onclick=()=>start(shuf(ALL.filter(q=>hist.wrong.includes(q.id))));
+}
+function start(list){
+ const so=$("#shO")?.checked??true,ins=$("#ins")?.checked??true;
+ S={qs:list.map(q=>{const idx=q.o.map((_,i)=>i);const ord=so?shuf(idx):idx;return{...q,o:ord.map(i=>q.o[i]),c:ord.indexOf(q.c)}}),ans:list.map(()=>null),i:0,instant:ins,done:false};
+ quiz();
+}
+function quiz(){
+ const{qs,ans,i,instant}=S,q=qs[i],a=ans[i],L="ABCD";
+ const shown=instant&&a!=null,answered=ans.filter(x=>x!=null).length;
+ app.innerHTML=`<div class="card"><div class="row sp"><span class="mu">${i+1}. kérdés / ${qs.length}</span><button id="ex">Kilépés</button></div>
+ <div class="bar"><i style="width:${answered/qs.length*100}%"></i></div>
+ <h2>${q.q}</h2>
+ ${q.o.map((t,k)=>`<button class="opt ${shown?(k==q.c?"ok":k==a?"no":""):(k==a?"sel":"")}" data-k="${k}" ${shown?"disabled":""}><span class="l">${L[k]}</span>${t}</button>`).join("")}
+ ${shown?`<p><b>${a==q.c?"✅ Helyes!":"❌ Helytelen."}</b> ${a==q.c?"":"A helyes válasz: "+q.o[q.c]}</p>`:""}
+ <div class="row sp"><button id="pv" ${i?"":"disabled"}>← Előző</button>
+ ${i<qs.length-1?`<button class="p" id="nx">Következő →</button>`:`<button class="p" id="fin">Befejezés</button>`}</div></div>
+ <div class="card"><div class="mu">Navigáció · billentyűk: <kbd>A</kbd>–<kbd>D</kbd> válasz, <kbd>←</kbd> előző, <kbd>→</kbd> következő, <kbd>Enter</kbd> tovább/befejezés</div><div class="nav">${qs.map((x,k)=>`<b data-n="${k}" class="${k==i?"a":ans[k]==null?"":instant?(ans[k]==x.c?"d":"w2"):"d"}">${k+1}</b>`).join("")}</div></div>`;
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.ans[i]=+b.dataset.k;quiz()});
+ document.querySelectorAll(".nav b").forEach(b=>b.onclick=()=>{S.i=+b.dataset.n;quiz()});
+ $("#pv").onclick=()=>{S.i--;quiz()};
+ const nx=$("#nx");if(nx)nx.onclick=()=>{S.i++;quiz()};
+ const fin=$("#fin");if(fin)fin.onclick=finish;
+ $("#ex").onclick=()=>{if(confirm("Kilépsz a tesztből?"))home()};
+}
+function finish(){
+ const un=S.ans.filter(x=>x==null).length;
+ if(un&&!confirm(un+" kérdés megválaszolatlan. Biztosan befejezed?"))return;
+ const ok=S.qs.filter((q,k)=>S.ans[k]==q.c).length,pct=Math.round(ok/S.qs.length*100);
+ const wrongIds=S.qs.filter((q,k)=>S.ans[k]!=q.c).map(q=>q.id);
+ hist.wrong=[...new Set([...hist.wrong.filter(id=>!S.qs.some(q=>q.id==id)),...wrongIds])];
+ if(hist.best==null||pct>hist.best)hist.best=pct;sv("hist",hist);
+ const g=pct>=90?5:pct>=75?4:pct>=60?3:pct>=50?2:1;
+ app.innerHTML=`<div class="card" style="text-align:center"><h1>Eredmény</h1><div class="big">${pct}%</div>
+ <p>${ok} / ${S.qs.length} helyes válasz · Jegy: <b>${g}</b></p>
+ <p class="mu">${pct>=90?"Kiváló! 🎉":pct>=60?"Jó munka, még egy kör és tökéletes lesz.":"Gyakorolj még – a hibás kérdéseket külön is átnézheted."}</p>
+ <div class="row" style="justify-content:center"><button class="p" id="rw" ${wrongIds.length?"":"disabled"}>Hibásak újra (${wrongIds.length})</button><button id="hm">Főoldal</button></div></div>
+ <div class="card"><h2>Áttekintés</h2>${S.qs.map((q,k)=>{const a=S.ans[k],g=a==q.c;return`<div class="rv ${g?"g":""}"><b>${k+1}. ${q.q}</b><br>${g?"✅ ":"❌ "}Te: ${a==null?"<i>nincs válasz</i>":q.o[a]}${g?"":`<br>✔️ Helyes: <b>${q.o[q.c]}</b>`}</div>`}).join("")}</div>`;
+ $("#hm").onclick=home;
+ $("#rw").onclick=()=>start(shuf(S.qs.filter((q,k)=>S.ans[k]!=q.c).map(q=>ALL[q.id])));
+ scrollTo(0,0);
+}
+document.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(!$(".opt"))return;
+ if(["SELECT","INPUT","TEXTAREA"].includes(e.target.tagName))return;
+ const k=e.key.toLowerCase(),q=S.qs[S.i],last=S.i==S.qs.length-1;
+ if(k=="arrowright"){e.preventDefault();if(!last){S.i++;quiz()}return}
+ if(k=="arrowleft"){e.preventDefault();if(S.i>0){S.i--;quiz()}return}
+ if(k=="enter"){e.preventDefault();if(last)finish();else{S.i++;quiz()}return}
+ let idx="abcd".indexOf(k);if(idx<0)idx="1234".indexOf(k);
+ if(idx>=0&&idx<q.o.length){e.preventDefault();if(S.instant&&S.ans[S.i]!=null)return;S.ans[S.i]=idx;quiz()}
+});
+home();
+</script>
+</body>
+</html>
